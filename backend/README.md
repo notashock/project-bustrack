@@ -20,6 +20,16 @@ Set `POSTGRES_PASSWORD` in a `.env` file before deploying anywhere other than yo
 | `GET /healthz` | none | DB ping |
 | `GET /v1/bundles/latest.json` | 60 s browser, 300 s CDN | Manifest: version, file name, size, sha256 |
 | `GET /v1/bundles/bundle-<hash>.json.gz` | 1 year, immutable | Timetable. The file name is a content hash, so it never changes. |
+| `POST /v1/device` `{"adult":true}` | none | Anonymous device token (HMAC-signed, no account). 5 per IP per hour. |
+| `GET /v1/chat/<route_id>.json` | 5 s | Last 50 messages from the past 48 h: `{route, messages:[{id,handle,kind,body,at}]}` |
+| `POST /v1/chat/<route_id>` `{"chip":"left"}` or `{"text":"..."}` | none | Bearer token. Max 1 per 10 s. Text: 200 characters max, no links, phone numbers, @names or blocklisted words. New tokens (under 1 h old) can send chips only. |
+| `POST /v1/chat/<route_id>/report` `{"id":1}` | none | 3 reports from different devices hide a message. |
+
+Chips: `left`, `crowded`, `not_came`, `where`, `seats`. Clients translate them.
+Set `TOKEN_SECRET` (long random string) in production; changing it invalidates all device tokens.
+Behind Cloudflare, set `CLIENT_IP_HEADER=CF-Connecting-IP`. Leave it unset otherwise, because clients could spoof it.
+Existing databases: `docker compose exec -T db psql -U bus -d bus < db/migrations/002_chat.sql`.
+`blocklist.txt` needs Telugu terms added by native speakers.
 
 Bundle JSON: `{format, feed_version, stops:[[id,name,lat,lon]], routes:[{id,name,from,to,trips:[{id,s:[stopIdx],t:[sec|null]}]}]}`.
 Times are seconds after service-day midnight and can be over 86400 for overnight buses.

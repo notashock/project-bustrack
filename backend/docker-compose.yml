@@ -24,8 +24,11 @@ services:
       DATABASE_URL: postgres://bus:${POSTGRES_PASSWORD:-bus}@db:5432/bus
       BUNDLE_DIR: /data/bundles
       WEB_DIR: /web
+      CHAT_DIR: /data/chat
+      TOKEN_SECRET: ${TOKEN_SECRET:-dev-only-change-me}
     volumes:
       - bundles:/data/bundles
+      - chat:/data/chat
       - ./data:/data/gtfs:ro
       - ../web:/web:ro
     ports:
@@ -38,3 +41,4 @@ services:
 volumes:
   pgdata:
   bundles:
+  chat:

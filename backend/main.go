@@ -91,7 +91,11 @@ func newMux(db *pgxpool.Pool, bundleDir, webDir string) *http.ServeMux {
 }
 
 func serve(ctx context.Context, db *pgxpool.Pool, bundleDir, webDir, addr string) error {
-	srv := &http.Server{Addr: addr, Handler: newMux(db, bundleDir, webDir), ReadHeaderTimeout: 5 * time.Second,
+	mux := newMux(db, bundleDir, webDir)
+	c := newChat(db, env("CHAT_DIR", "/data/chat"))
+	c.register(mux)
+	go c.cleanup(ctx)
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 15 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second}
 	go func() {
 		<-ctx.Done()

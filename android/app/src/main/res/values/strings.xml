@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English. Add values-te/strings.xml for Telugu (needs a native speaker's review). -->
+<resources>
+    <string name="app_name">AP Bus Times</string>
+    <string name="unofficial">Unofficial, community-made. Not affiliated with APSRTC.</string>
+
+    <string name="consent_title">Welcome</string>
+    <string name="consent_body">This app shows scheduled times for APSRTC buses, plus a chat for every bus service.\n\n• It is unofficial and run by volunteers. Times come from community data and can be wrong.\n• Your location stays on your phone; it is used only to find the nearest stop.\n• Chat messages are public and are deleted after 48 hours. Never share your phone number, address or other personal details.\n\nPosting in chat is for people aged 18 or older. Anyone can read.</string>
+    <string name="consent_adult">I am 18 or older</string>
+    <string name="consent_minor">I am under 18 (read only)</string>
+
+    <string name="near_me">Stops near me</string>
+    <string name="search_hint">Search stop by name</string>
+    <string name="loading">Loading timetable…</string>
+    <string name="load_failed">Could not load the timetable. Check your internet and reopen the app.</string>
+    <string name="locating">Finding your location…</string>
+    <string name="location_off">Turn on location to find nearby stops, or search by name.</string>
+    <string name="location_denied">Location permission denied. Search by name instead.</string>
+    <string name="no_fix">Could not get your location. Search by name instead.</string>
+    <string name="distance_m">%1$s · %2$d m</string>
+    <string name="distance_km">%1$s · %2$.1f km</string>
+
+    <string name="no_departures">No scheduled buses from here in the next 3 hours.</string>
+    <string name="departure">%1$s  %2$s → %3$s\n%4$s · in %5$d min · scheduled</string>
+    <string name="route_subtitle">%1$s → %2$s · scheduled times</string>
+    <string name="open_chat">Chat about this bus</string>
+
+    <string name="chat_title">Chat · %1$s</string>
+    <string name="chat_empty">No messages in the last 48 hours. Say something useful!</string>
+    <string name="chat_hint">Message (no phone numbers or links)</string>
+    <string name="send">Send</string>
+    <string name="read_only">Under 18: you can read the chat but not post.</string>
+    <string name="report_q">Report this message as abusive or spam?</string>
+    <string name="report">Report</string>
+    <string name="cancel">Cancel</string>
+    <string name="reported">Reported. Thank you.</string>
+
+    <string name="chip_left">Bus just left</string>
+    <string name="chip_crowded">Bus is crowded</string>
+    <string name="chip_not_came">Bus didn\'t come</string>
+    <string name="chip_where">Where is the bus?</string>
+    <string name="chip_seats">Seats available</string>
+
+    <string name="err_slow_down">Too fast. Wait a few seconds.</string>
+    <string name="err_chips_only">New phones can send quick replies only, for the first hour.</string>
+    <string name="err_no_links">Links are not allowed.</string>
+    <string name="err_no_phone">Phone numbers are not allowed, for your safety.</string>
+    <string name="err_no_handles">\@names are not allowed.</string>
+    <string name="err_language">Please keep it respectful.</string>
+    <string name="err_too_long">Too long (200 characters max).</string>
+    <string name="err_network">Network problem. Try again.</string>
+</resources>

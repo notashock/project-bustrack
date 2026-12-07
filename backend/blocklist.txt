@@ -1,0 +1,22 @@
+# One word per line, lowercase, matched as whole words. Community-maintained.
+# TODO: add Telugu (script and romanised) abusive terms; needs native speakers to review.
+fuck
+fucker
+fucking
+motherfucker
+shit
+bitch
+bastard
+asshole
+dick
+cunt
+whore
+slut
+randi
+madarchod
+behenchod
+bhenchod
+chutiya
+gandu
+lanja
+dengu
