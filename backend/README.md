@@ -1,0 +1,40 @@
+# backend
+
+This is the Go API with Postgres/PostGIS. Step 1 imports the community GTFS feed and serves it to the app as a single cached timetable bundle.
+
+## Run
+
+```sh
+docker compose up -d --build                                   # db + api on :8080
+docker compose run --rm api import /data/gtfs/gtfs.zip         # load timetable (replaces old one)
+docker compose run --rm api export                             # write bundle + latest.json
+curl localhost:8080/v1/bundles/latest.json
+```
+
+Set `POSTGRES_PASSWORD` in a `.env` file before deploying anywhere other than your own machine.
+
+## Endpoints
+
+| Path | Cache | Purpose |
+|---|---|---|
+| `GET /healthz` | none | DB ping |
+| `GET /v1/bundles/latest.json` | 60 s browser, 300 s CDN | Manifest: version, file name, size, sha256 |
+| `GET /v1/bundles/bundle-<hash>.json.gz` | 1 year, immutable | Timetable. The file name is a content hash, so it never changes. |
+
+Bundle JSON: `{format, feed_version, stops:[[id,name,lat,lon]], routes:[{id,name,from,to,trips:[{id,s:[stopIdx],t:[sec|null]}]}]}`.
+Times are seconds after service-day midnight and can be over 86400 for overnight buses.
+
+## Data notes (community feed `data/gtfs.zip`, from github.com/Neo2308/apsrtc-gtfs)
+
+- It has 1,871 stops and 2,929 routes. Each "route" is one scheduled service with exactly one trip. Route names are service numbers only, so the app shows From → To instead.
+- `shapes.txt` contains only straight stop-to-stop lines, so it is not imported. Road geometry will come from OpenStreetMap later.
+- The calendar ended on 2026-09-30. The importer warns about this and treats every service as running daily.
+- 9 stops are in Tamil Nadu (interstate services). That is expected.
+
+## Dev
+
+Go is not required on the host:
+
+```sh
+docker run --rm -v "$PWD:/src" -w /src golang:1-alpine go test ./...
+```

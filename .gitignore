@@ -1,0 +1,9 @@
+# local env / secrets
+.env
+*.env
+# generated locally (web/make_bundle.py, backend export)
+web/v1/
+*.tmp
+# tool output
+graphify-out/
+.claude/settings.local.json

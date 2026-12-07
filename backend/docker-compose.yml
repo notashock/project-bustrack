@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: bus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bus}
+      POSTGRES_DB: bus
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432" # local only; never expose the DB publicly
+    healthcheck:
+      # -h 127.0.0.1: the temporary server during first-run init listens on the socket only
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bus -d bus"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    command: ["serve"]
+    environment:
+      DATABASE_URL: postgres://bus:${POSTGRES_PASSWORD:-bus}@db:5432/bus
+      BUNDLE_DIR: /data/bundles
+      WEB_DIR: /web
+    volumes:
+      - bundles:/data/bundles
+      - ./data:/data/gtfs:ro
+      - ../web:/web:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  bundles:

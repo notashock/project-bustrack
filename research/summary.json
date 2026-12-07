@@ -1,0 +1,142 @@
+{
+ "n": 100,
+ "smartphone": 82,
+ "mobile_data": 59,
+ "telugu_only": 35,
+ "tried_official": 36,
+ "official_worked": 7,
+ "would_install": 45,
+ "share_background": 30,
+ "share_one_tap": 10,
+ "any_contributor": 40,
+ "battery_worry": 46,
+ "privacy_worry": 22,
+ "would_pay": 5,
+ "needs_sms_ivr": 31,
+ "pains": [
+  [
+   "None big",
+   23
+  ],
+  [
+   "Unsafe waiting at night",
+   16
+  ],
+  [
+   "Missed connection at depot",
+   14
+  ],
+  [
+   "Don't know if bus already left",
+   11
+  ],
+  [
+   "Official app shows wrong/no location",
+   11
+  ],
+  [
+   "Bus skips stop when full",
+   9
+  ],
+  [
+   "Wait 30-60 min at stop in heat/rain",
+   8
+  ],
+  [
+   "No idea which bus goes where",
+   8
+  ]
+ ],
+ "wants": [
+  [
+   "Alert before bus arrives",
+   46
+  ],
+  [
+   "Live bus position",
+   45
+  ],
+  [
+   "Seat/crowding level",
+   45
+  ],
+  [
+   "Which bus to take",
+   44
+  ],
+  [
+   "Offline timetable",
+   43
+  ],
+  [
+   "ETA at my stop",
+   41
+  ],
+  [
+   "Women safety share-trip",
+   36
+  ]
+ ],
+ "stale_tolerance": [
+  [
+   5,
+   14
+  ],
+  [
+   15,
+   12
+  ],
+  [
+   10,
+   11
+  ],
+  [
+   2,
+   8
+  ]
+ ],
+ "by_segment": {
+  "City commuter (Vizag/Vijayawada)": {
+   "n": 22,
+   "install": 41,
+   "contribute": 36
+  },
+  "College student": {
+   "n": 16,
+   "install": 81,
+   "contribute": 69
+  },
+  "Intercity traveller (Express/Ultra)": {
+   "n": 14,
+   "install": 43,
+   "contribute": 43
+  },
+  "Rural/village rider (Palle Velugu)": {
+   "n": 18,
+   "install": 44,
+   "contribute": 33
+  },
+  "Woman commuter (Stree Shakti free travel)": {
+   "n": 12,
+   "install": 25,
+   "contribute": 25
+  },
+  "Senior citizen": {
+   "n": 8,
+   "install": 0,
+   "contribute": 0
+  },
+  "Conductor/driver/depot staff": {
+   "n": 5,
+   "install": 60,
+   "contribute": 60
+  },
+  "Tech volunteer / OSS contributor": {
+   "n": 5,
+   "install": 60,
+   "contribute": 60
+  }
+ },
+ "urban_install": 49,
+ "rural_install": 37
+}
