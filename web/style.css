@@ -25,3 +25,10 @@ li > a { display: flex; justify-content: space-between; gap: 12px; align-items: 
 .route li > a { border-radius: 0; margin: 0; border-bottom: none; }
 .route li:last-child > a { border-bottom: 1px solid var(--line); }
 .route .here > a { background: #e5f1f2; font-weight: 700; }
+.tag.live { color: #0a7a3d; font-weight: 600; }
+.tag.est { color: #8a5a00; }
+.button, .chips button, #f button { display: inline-block; padding: .6em 1em; margin: .3em .3em .3em 0; border-radius: .5em; border: 1px solid currentColor; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.chips { display: flex; flex-wrap: wrap; }
+#f { display: flex; gap: .4em; } #f input { flex: 1; font: inherit; padding: .6em; }
+.chat li { padding: .5em 0; border-bottom: 1px solid #ddd; list-style: none; }
+button.link { border: 0; background: none; color: #b3121f; font-size: .8em; cursor: pointer; float: right; }

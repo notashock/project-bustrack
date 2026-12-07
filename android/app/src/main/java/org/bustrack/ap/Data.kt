@@ -23,6 +23,9 @@ class Prefs(ctx: Context) {
     var token: String?
         get() = p.getString("token", null)
         set(v) = p.edit().putString("token", v).apply()
+    var batteryGuideShown: Boolean
+        get() = p.getBoolean("battery_guide", false)
+        set(v) = p.edit().putBoolean("battery_guide", v).apply()
     var bundleVersion: String?
         get() = p.getString("bundle_version", null)
         set(v) = p.edit().putString("bundle_version", v).apply()
@@ -73,6 +76,20 @@ object Api {
             c.disconnect()
         }
     }
+}
+
+/** Anonymous device token on first use; retries once if the server no longer accepts the old one. */
+fun Api.withToken(prefs: Prefs, call: (String) -> JSONObject): JSONObject {
+    repeat(2) {
+        val token = prefs.token ?: post("v1/device", JSONObject().put("adult", true)).getString("token").also { prefs.token = it }
+        try {
+            return call(token)
+        } catch (e: Api.HttpError) {
+            if (e.code != 401) throw e
+            prefs.token = null
+        }
+    }
+    throw Api.HttpError(401, "bad_token")
 }
 
 /** The timetable bundle: downloaded once, refreshed only when latest.json names a new version. */

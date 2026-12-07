@@ -183,12 +183,15 @@ class StopActivity : Screen() {
     }
 }
 
-/** One service: its stops and scheduled times, and the way into its chat. */
+/** One service: its stops and scheduled times, its chat, and tap-to-help location sharing. */
 class RouteActivity : Screen() {
+    private lateinit var r: Route
+    private lateinit var lastStop: Stop
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val tt = Data.cached() ?: return finish()
-        val r = tt.routes[intent.getIntExtra("route", 0)]
+        r = tt.routes[intent.getIntExtra("route", 0)]
         val trip = r.trips[intent.getIntExtra("trip", 0)]
         val here = intent.getIntExtra("pos", -1)
         val rows = TextAdapter<Int>(this) { p ->
@@ -196,11 +199,67 @@ class RouteActivity : Screen() {
             (if (p == here) "▶ " else "") + (if (t < 0) "--:--" else hhmm(t % DAY)) + "  " + tt.stops[trip.stops[p]].name
         }
         rows.items = trip.stops.indices.toList()
+        lastStop = tt.stops[trip.stops.last()]
         val chat = button(getString(R.string.open_chat)) {
             startActivity(Intent(this, ChatActivity::class.java).putExtra("route", r.id).putExtra("title", "${r.name} ${r.from} → ${r.to}"))
         }
         val listView = list(rows)
-        show(r.name, listOf(label(getString(R.string.route_subtitle, r.from, r.to), 16f, muted = true), chat), listView)
+        val top = mutableListOf<android.view.View>(label(getString(R.string.route_subtitle, r.from, r.to), 16f, muted = true), chat)
+        if (prefs.adult) top += button(getString(R.string.ride_start)) { askPermissions() } // contributing is 18+ (DPDP)
+        show(r.name, top, listView)
         if (here > 2) listView.setSelection(here - 2)
+    }
+
+    private fun askPermissions() {
+        val need = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            need += Manifest.permission.ACCESS_FINE_LOCATION
+        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            need += Manifest.permission.POST_NOTIFICATIONS
+        }
+        if (need.isEmpty()) batteryGuide() else requestPermissions(need.toTypedArray(), 2)
+    }
+
+    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, perms, results)
+        // GPS is required; the notification permission is optional (the service still runs without it).
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) batteryGuide()
+        else android.widget.Toast.makeText(this, R.string.location_denied, android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    /** Once, on phone makers known to kill background apps: ask the rider to lift battery restrictions. */
+    private fun batteryGuide() {
+        val brand = Build.MANUFACTURER.lowercase()
+        if (prefs.batteryGuideShown || brand !in AGGRESSIVE_OEMS) return explainAndStart()
+        prefs.batteryGuideShown = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.battery_title)
+            .setMessage(getString(R.string.battery_body, Build.MANUFACTURER))
+            .setPositiveButton(R.string.battery_open) { _, _ ->
+                val settings = Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                runCatching { startActivity(settings) }.onFailure {
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+                }
+            }
+            .setNegativeButton(R.string.later) { _, _ -> explainAndStart() }
+            .show()
+    }
+
+    private fun explainAndStart() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.ride_start)
+            .setMessage(R.string.ride_explain)
+            .setPositiveButton(R.string.ride_ok) { _, _ ->
+                RideService.start(this, r, "${r.name} ${r.from} → ${r.to}", lastStop)
+                android.widget.Toast.makeText(this, R.string.ride_started, android.widget.Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    companion object {
+        // From dontkillmyapp.com's worst offenders, plus the brands most common in AP.
+        private val AGGRESSIVE_OEMS = setOf("xiaomi", "redmi", "poco", "oppo", "realme", "vivo", "iqoo", "oneplus", "samsung", "huawei", "honor", "tecno", "infinix", "itel", "motorola")
     }
 }

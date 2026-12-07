@@ -93,19 +93,7 @@ class ChatActivity : Screen() {
         }
     }
 
-    /** Gets an anonymous device token on first use; retries once if the server no longer accepts the old one. */
-    private fun withToken(call: (String) -> JSONObject): JSONObject {
-        repeat(2) {
-            val token = prefs.token ?: Api.post("v1/device", JSONObject().put("adult", true)).getString("token").also { prefs.token = it }
-            try {
-                return call(token)
-            } catch (e: Api.HttpError) {
-                if (e.code != 401) throw e
-                prefs.token = null
-            }
-        }
-        throw Api.HttpError(401, "bad_token")
-    }
+    private fun withToken(call: (String) -> JSONObject) = Api.withToken(prefs, call)
 
     private fun send(body: JSONObject, onSent: () -> Unit = {}) {
         Bg.run({ withToken { Api.post("v1/chat/$route", body, it) } }) { r ->

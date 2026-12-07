@@ -5,6 +5,10 @@
     <!-- Used on the phone only, to find the nearest stop. Nothing is uploaded in v0.1. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Tap-to-help ride sharing: a visible foreground service, started from a tap in the app. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"
@@ -24,5 +28,9 @@
         <activity android:name=".StopActivity" />
         <activity android:name=".RouteActivity" />
         <activity android:name=".ChatActivity" android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name=".RideService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 </manifest>

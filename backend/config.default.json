@@ -1,0 +1,9 @@
+{
+  "live_enabled": true,
+  "chat_enabled": true,
+  "live_poll_sec": 15,
+  "chat_poll_sec": 10,
+  "ride_fix_sec": 15,
+  "ride_upload_sec": 60,
+  "ride_max_hours": 3
+}

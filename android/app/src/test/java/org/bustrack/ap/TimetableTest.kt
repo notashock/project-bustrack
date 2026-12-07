@@ -53,3 +53,19 @@ class TimetableTest {
         assertTrue(distanceM(14.44, 79.98, 13.63, 79.42) in 100_000.0..120_000.0)
     }
 }
+
+class RideRulesTest {
+    @Test fun keepsOnlyGoodRealFixes() {
+        assertTrue(RideRules.keep(12f, mock = false))
+        assertTrue(!RideRules.keep(12f, mock = true))
+        assertTrue(!RideRules.keep(80f, mock = false))
+        assertTrue(!RideRules.keep(0f, mock = false))
+    }
+
+    @Test fun stopsAtEndStillnessOrTimeout() {
+        assertEquals(null, RideRules.stopReason(60_000, 5_000.0, 60_000))
+        assertEquals("reached_end", RideRules.stopReason(60_000, 200.0, 0))
+        assertEquals("stationary", RideRules.stopReason(60_000, 5_000.0, 9 * 60_000))
+        assertEquals("max_time", RideRules.stopReason(4 * 3600_000L, 200.0, 0))
+    }
+}

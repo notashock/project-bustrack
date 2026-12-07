@@ -55,3 +55,19 @@ export const hhmm = sec => {
   const h = Math.floor(sec / 3600) % 24, m = Math.floor(sec / 60) % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 };
+
+// Live ETA for a bus that last passed stop `v.last_pos` at unix `v.last_at`, to stop `pos` of the same trip:
+// observed time plus the scheduled time between the two stops. null if it can't say (already passed, unknown times).
+export function liveEta(trip, v, pos, nowUnix, keepLate = false) {
+  if (v.last_pos == null || v.last_pos >= pos) return null;
+  const a = trip.t[v.last_pos], b = trip.t[pos];
+  if (a == null || b == null) return null;
+  const wait = v.last_at + (b - a) - nowUnix;
+  return wait < -120 && !keepLate ? null : Math.max(0, wait); // > 2 min "late": stale estimate (unless that's all we have)
+}
+
+// Vehicles of a route that have not yet passed `pos`, nearest first (highest last_pos).
+export function approaching(live, routeId, pos) {
+  return live.filter(v => v.route === routeId && (v.last_pos == null || v.last_pos < pos))
+    .sort((x, y) => (y.last_pos ?? -1) - (x.last_pos ?? -1));
+}

@@ -35,6 +35,18 @@
     <string name="cancel">Cancel</string>
     <string name="reported">Reported. Thank you.</string>
 
+    <string name="ride_start">I’m on this bus — share its location</string>
+    <string name="ride_started">Sharing this bus’s location. Stop any time from the notification.</string>
+    <string name="ride_explain" formatted="false">While you ride, your phone shares this bus’s position (every 15 s, uploaded each minute) so others can see it. It stops automatically at the last stop, after 8 min without moving, or after 3 hours. The start and end of your trip are trimmed so your home is never shown. Uses about 2–3% battery per hour.</string>
+    <string name="ride_ok">Start sharing</string>
+    <string name="ride_channel">Bus location sharing</string>
+    <string name="ride_notif_title">Helping others see this bus</string>
+    <string name="ride_stop">Stop</string>
+    <string name="battery_title">Keep sharing working</string>
+    <string name="battery_body">%1$s phones often stop apps in the background, which would cut your bus’s location off. Please allow this app to run without battery restrictions (Settings → Battery → this app → No restrictions / Don’t optimise). See dontkillmyapp.com for your model.</string>
+    <string name="battery_open">Open battery settings</string>
+    <string name="later">Later</string>
+
     <string name="chip_left">Bus just left</string>
     <string name="chip_crowded">Bus is crowded</string>
     <string name="chip_not_came">Bus didn\'t come</string>

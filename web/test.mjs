@@ -24,3 +24,15 @@ assert.equal(nearest(b, 16.31, 80.41, 1)[0].stop, 1);
 assert.equal(hhmm(25 * 3600 + 600), "01:10");
 assert.equal(nowIST(Date.UTC(2026, 0, 1, 18, 30)), 0); // 18:30 UTC = midnight IST
 console.log("ok");
+
+// Live ETA: bus passed stop 0 of trip x at unix 1000; stop 1 is scheduled 5400 s later.
+import { liveEta, approaching } from "./timetable.js";
+const trip = b.routes[0].trips[0];
+assert.equal(liveEta(trip, { last_pos: 0, last_at: 1000 }, 1, 2000), 4400);
+assert.equal(liveEta(trip, { last_pos: 1, last_at: 1000 }, 1, 2000), null);          // already at/after the stop
+assert.equal(liveEta(trip, { last_pos: null }, 1, 2000), null);                      // no stop passed yet
+assert.equal(liveEta(trip, { last_pos: 0, last_at: 1000 }, 1, 1000 + 5400 + 60), 0); // a minute late: "now"
+assert.equal(liveEta(trip, { last_pos: 0, last_at: 1000 }, 1, 1000 + 5400 + 300), null); // stale
+assert.deepEqual(approaching([{ route: "1", last_pos: 1 }, { route: "1", last_pos: 0 }, { route: "1" }, { route: "2", last_pos: 0 }], "1", 1)
+  .map(v => v.last_pos ?? null), [0, null]);
+console.log("live ok");
