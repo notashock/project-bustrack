@@ -33,7 +33,7 @@ Set `POSTGRES_PASSWORD` in a `.env` file before deploying anywhere other than yo
 | `GET /v1/stats` | 60 s | Rides, pings, arrivals, median ETA error, median battery %/h. This is the production health check. |
 
 The live engine runs every 15 s. It records stop arrivals along the line between consecutive fixes, logs ETA error per arrival (what "previous arrival + scheduled segment time" predicted), merges rides within 300 m on the same route into one bus, and sets `eta_ok` per route when the median error over 7 days is at most 3 min with 5+ samples. Abandoned rides close after 1 h of silence. Raw rides and pings are deleted after 30 days; learned delays are kept.
-Migrations for existing databases, in order: `db/migrations/002_chat.sql`, `003_rides.sql`, `004_live.sql`.
+Migrations for existing databases, in order: `db/migrations/002_chat.sql`, `003_rides.sql`, `004_live.sql`, `005_rides_no_fk.sql`.
 
 Chips: `left`, `crowded`, `not_came`, `where`, `seats`. Clients translate them.
 Set `TOKEN_SECRET` (long random string) in production; changing it invalidates all device tokens.

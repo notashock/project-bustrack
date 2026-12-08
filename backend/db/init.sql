@@ -65,7 +65,7 @@ CREATE TABLE chat_reports (
 CREATE TABLE rides (
   id            bigserial PRIMARY KEY,
   device_hash   text NOT NULL,
-  route_id      text NOT NULL REFERENCES routes,
+  route_id      text NOT NULL, -- no FK: timetable re-imports truncate routes and must keep crowd rides
   started_at    timestamptz NOT NULL DEFAULT now(),
   ended_at      timestamptz,
   battery_start smallint,

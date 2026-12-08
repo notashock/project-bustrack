@@ -2,7 +2,7 @@
 CREATE TABLE rides (
   id            bigserial PRIMARY KEY,
   device_hash   text NOT NULL,
-  route_id      text NOT NULL REFERENCES routes,
+  route_id      text NOT NULL, -- no FK: see 005_rides_no_fk.sql
   started_at    timestamptz NOT NULL DEFAULT now(),
   ended_at      timestamptz,
   battery_start smallint,
