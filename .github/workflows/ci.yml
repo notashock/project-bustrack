@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/go.mod, cache-dependency-path: backend/go.sum }
+      - name: gofmt
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go test ./...
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node web/test.mjs
+
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-unsigned
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+
+  # Whole stack in Docker, then simulated riders through the real API: the same trial run as the README.
+  trial-run:
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start database and API
+        run: docker compose up -d --build --wait
+      - name: Import timetable and build bundle
+        run: |
+          docker compose run --rm api import /data/gtfs/gtfs.zip
+          docker compose run --rm api export
+      - name: Smoke-test endpoints
+        run: |
+          for p in healthz v1/bundles/latest.json v1/live.json v1/stats ""; do
+            curl -fsS -o /dev/null "http://localhost:8080/$p" || { echo "FAIL $p"; exit 1; }
+          done
+      - name: Simulate riders
+        run: python3 ../tools/simulate_riders.py --buses 3 --minutes 4
+      - name: Check the live engine saw them
+        run: |
+          s=$(curl -fsS http://localhost:8080/v1/stats); echo "$s"
+          echo "$s" | jq -e '.pings_24h > 0 and .stop_arrivals_24h > 0 and .rides_24h > 0'
+      - name: Learning job runs
+        run: docker compose run --rm api learn
+      - name: API logs on failure
+        if: failure()
+        run: docker compose logs --tail 100
