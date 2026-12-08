@@ -167,6 +167,9 @@ func importGTFS(ctx context.Context, db *pgxpool.Pool, path string) error {
 			return err
 		}
 	}
+	if _, err := tx.Exec(ctx, "REFRESH MATERIALIZED VIEW route_stops"); err != nil {
+		return err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return err
 	}

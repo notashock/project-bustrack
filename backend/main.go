@@ -2,7 +2,8 @@
 //
 //	busapi serve           HTTP API (health + timetable bundles)
 //	busapi import <zip>    load a GTFS zip into Postgres (replaces timetable)
-//	busapi export          write bundle-<hash>.json.gz + latest.json to BUNDLE_DIR
+//	busapi export          write bundle-<hash>.json.gz + latest.json (+ default config.json) to BUNDLE_DIR
+//	busapi learn           recompute learned.json from observed arrivals (also runs daily inside serve)
 package main
 
 import (
@@ -48,7 +49,11 @@ func main() {
 		}
 		err = importGTFS(ctx, db, os.Args[2])
 	case "export":
-		err = exportBundle(ctx, db, dir)
+		if err = exportBundle(ctx, db, dir); err == nil {
+			err = ensureConfig(dir)
+		}
+	case "learn":
+		err = learn(ctx, db, dir)
 	default:
 		err = errors.New("unknown command " + os.Args[1])
 	}
@@ -70,6 +75,8 @@ func newMux(db *pgxpool.Pool, bundleDir, webDir string) *http.ServeMux {
 	mux.HandleFunc("GET /v1/bundles/{file}", func(w http.ResponseWriter, r *http.Request) {
 		f := r.PathValue("file")
 		switch {
+		case f == "learned.json" || f == "config.json":
+			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300")
 		case f == "latest.json":
 			// Short cache: the CDN absorbs polling, the app sees a new bundle within minutes.
 			w.Header().Set("Cache-Control", "public, max-age=60, s-maxage=300")
@@ -85,13 +92,28 @@ func newMux(db *pgxpool.Pool, bundleDir, webDir string) *http.ServeMux {
 	})
 	if webDir != "" {
 		// Same origin as the API, so the web app needs no CORS.
-		mux.Handle("GET /", http.FileServer(http.Dir(webDir)))
+		web := http.FileServer(http.Dir(webDir))
+		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-cache") // revalidate (cheap 304) so app updates reach everyone at once
+			web.ServeHTTP(w, r)
+		})
 	}
 	return mux
 }
 
 func serve(ctx context.Context, db *pgxpool.Pool, bundleDir, webDir, addr string) error {
-	srv := &http.Server{Addr: addr, Handler: newMux(db, bundleDir, webDir), ReadHeaderTimeout: 5 * time.Second,
+	mux := newMux(db, bundleDir, webDir)
+	c := newChat(db, env("CHAT_DIR", "/data/chat"))
+	c.register(mux)
+	go c.cleanup(ctx)
+	tr := &ridesAPI{c}
+	tr.register(mux)
+	go tr.cleanup(ctx)
+	lv := &live{db: db, dir: env("LIVE_DIR", "/data/chat")}
+	lv.register(mux)
+	go lv.run(ctx)
+	go learnDaily(ctx, db, bundleDir)
+	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout: 15 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second}
 	go func() {
 		<-ctx.Done()

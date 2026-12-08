@@ -36,12 +36,12 @@ func TestBundleRoutes(t *testing.T) {
 		{"/v1/bundles/bundle-abc.json.gz", "public, max-age=31536000, immutable", 200},
 		{"/v1/bundles/secret.txt", "", 404},
 		{"/v1/bundles/", "", 404},
-		{"/v1/bundles/../main.go", "", 307}, // mux cleans the path and redirects; never served
+		{"/v1/bundles/../main.go", "", 3}, // mux cleans the path and redirects (301 or 307 by Go version); never served
 	}
 	for _, c := range cases {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, c.path, nil))
-		if rec.Code != c.code || rec.Header().Get("Cache-Control") != c.cache {
+		if (rec.Code != c.code && rec.Code/100 != c.code) || rec.Header().Get("Cache-Control") != c.cache {
 			t.Errorf("%s: got %d %q, want %d %q", c.path, rec.Code, rec.Header().Get("Cache-Control"), c.code, c.cache)
 		}
 	}
