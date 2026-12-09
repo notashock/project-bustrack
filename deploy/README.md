@@ -1,21 +1,31 @@
 # Deploy on Oracle Cloud (Always Free)
 
-One VM runs everything: Postgres + PostGIS, the Go API and Caddy, which adds HTTPS automatically. Cost: ₹0 within Always Free limits.
+One VM runs everything: Postgres + PostGIS, the Go API and Caddy, which adds HTTPS automatically. Everything below stays inside Oracle's **Always Free** tier: ₹0, no upgrade needed.
+
+What the free tier gives you, and what this uses:
+| Free tier allows | This setup uses |
+|---|---|
+| Ampere ARM: 4 OCPU + 24 GB RAM in total | 2 OCPU + 12 GB (or all 4 / 24) |
+| 200 GB block storage in total | 50 GB boot disk (the default) |
+| 10 TB outbound traffic a month | far less: readers get small cached files |
 
 ## 1. Account (you, once)
-1. Sign up at cloud.oracle.com. A card is needed to verify you; Always Free resources are not charged.
-2. **Home region: India South (Hyderabad)**, closest to AP riders. You cannot change it later.
-3. Recommended: upgrade the account to **Pay As You Go**. You still pay nothing inside the free limits, but Oracle stops reclaiming "idle" free VMs and ARM capacity is easier to get. Without it, a quiet VM can be stopped after 7 days of low CPU.
+1. Sign up at cloud.oracle.com and pick the **Free Tier** account. A card is needed to verify you; it is not charged as long as you only create resources marked **Always Free-eligible**.
+2. **Home region: India South (Hyderabad)**, closest to AP riders. You cannot change it later, and free ARM VMs can only be created in the home region.
 
 ## 2. Create the VM
 Compute → Instances → **Create instance**:
 - **Image:** Canonical Ubuntu 24.04
-- **Shape:** Ampere → `VM.Standard.A1.Flex`, **2 OCPU, 12 GB** (free allows up to 4 OCPU / 24 GB in total)
+- **Shape:** Ampere → `VM.Standard.A1.Flex`, **2 OCPU, 12 GB**. Check the *Always Free-eligible* label is shown.
 - **Networking:** create a new VCN with a public subnet; **assign a public IPv4 address**
 - **SSH keys:** "Generate a key pair" and download the private key (or paste your own public key)
-- Create. If it says *Out of host capacity*, try another availability domain or retry later.
+- **Boot volume:** leave the default (about 50 GB)
+- Create.
 
-Optional: Networking → IP management → reserve the public IP and attach it, so the address survives a VM rebuild.
+**"Out of host capacity"** is common for free ARM VMs. Try each availability domain (AD-1/2/3, if your region has several), try 1 OCPU / 6 GB, or retry at a different time of day; capacity frees up as others delete VMs.
+**Last resort:** the free AMD shape `VM.Standard.E2.1.Micro` (1 GB RAM) also works. It is slow, and `setup.sh` adds swap so the build fits in memory.
+
+Keep the VM's public IP: it stays the same while the VM exists (stopping and starting is fine). Terminating the VM loses it, and with it the `sslip.io` address the apps use.
 
 ## 3. Open the ports
 Networking → Virtual cloud networks → your VCN → Security → **Default Security List** → Add Ingress Rules, source `0.0.0.0/0`:
@@ -52,3 +62,8 @@ Check: open the URL; `https://<url>/v1/stats` returns JSON.
 - **Cloudflare later:** proxy the domain, and set `CLIENT_IP_HEADER: CF-Connecting-IP` in `docker-compose.prod.yml`.
 - **Back up `backend/.env`** somewhere safe. Losing `TOKEN_SECRET` only makes phones re-register; backups restore into a new VM without it.
 - Backups stay on the VM's disk. Copy them off now and then, or a lost VM loses the data.
+
+## Free-tier rules to know
+- **Idle VMs get stopped.** Oracle may stop an Always Free VM that stays idle for 7 days (CPU, network and, for ARM, memory all under 20%). Early on, with few riders, that can happen. Nothing is deleted: Compute → Instances → your VM → **Start**, and everything comes back on its own (containers restart automatically). Add a free uptime monitor (for example UptimeRobot) on `https://<url>/healthz` so you get an email when it goes down. Once real riders use it, the VM is no longer idle.
+- **Only create "Always Free-eligible" things.** Anything without that label (bigger shapes, load balancers beyond the free one, extra storage over 200 GB) can be billed once your free trial credit ends.
+- **The free trial credit** (the first 30 days) is separate. When it ends, Always Free resources keep running; anything else is stopped.

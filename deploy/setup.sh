@@ -13,6 +13,12 @@ if ! command -v docker >/dev/null; then
   sudo usermod -aG docker "$USER" # lets you run docker without sudo after you log in again
 fi
 
+if [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 2000000 ] && ! swapon --show | grep -q .; then
+  echo "== Swap: under 2 GB RAM (free AMD micro VM), adding 2 GB so the build fits"
+  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+fi
+
 echo "== Firewall: open 80 and 443 (Oracle's Ubuntu image rejects everything but SSH)"
 for p in 80 443; do
   sudo iptables -C INPUT -p tcp --dport "$p" -j ACCEPT 2>/dev/null || sudo iptables -I INPUT 1 -p tcp --dport "$p" -j ACCEPT
