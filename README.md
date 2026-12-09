@@ -2,7 +2,7 @@
 
 Open-source, crowdsourced live tracking for APSRTC buses. Riders tap "I'm on this bus" and their phone shares the bus's position; everyone else sees live buses, ETAs and a chat per bus service. Not affiliated with APSRTC.
 
-Design and reasoning: [PLAN.md](PLAN.md). Research: [research/](research/).
+Design and reasoning: [PLAN.md](PLAN.md). Research: [research/](research/). Deploy: [deploy/README.md](deploy/README.md) (Oracle Cloud free VM).
 
 ## Architecture
 

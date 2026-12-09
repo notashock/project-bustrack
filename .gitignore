@@ -7,3 +7,4 @@ web/v1/
 # tool output
 graphify-out/
 .claude/settings.local.json
+android/app/google-services.json
