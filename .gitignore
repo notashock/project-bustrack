@@ -8,3 +8,6 @@ web/v1/
 graphify-out/
 .claude/settings.local.json
 android/app/google-services.json
+# server-only keys (Firebase service account etc.); never commit
+backend/secrets/
+*-service-account*.json
