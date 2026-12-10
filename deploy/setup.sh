@@ -4,6 +4,9 @@
 # Update:     bash ~/project-bustrack/deploy/setup.sh
 # Optional:   DOMAIN=bus.example.com bash setup.sh   (default: <ip>.sslip.io, HTTPS without buying a domain)
 set -euo pipefail
+# Everything below is one { } block: bash reads it whole before running, so under `curl | bash`
+# no command can swallow the rest of the script from stdin.
+{
 REPO=${REPO:-https://github.com/notashock/project-bustrack.git}
 DIR=${DIR:-$HOME/project-bustrack}
 
@@ -46,8 +49,8 @@ C="sudo docker compose -f docker-compose.yml -f ../deploy/docker-compose.prod.ym
 echo "== Build and start"
 $C up -d --build --wait
 echo "== Timetable"
-$C run --rm api import /data/gtfs/gtfs.zip
-$C run --rm api export
+$C run --rm -T api import /data/gtfs/gtfs.zip
+$C run --rm -T api export
 
 echo "== Nightly database backup (03:00 IST, keeps 7 days in ~/backups)"
 mkdir -p "$HOME/backups"
@@ -59,3 +62,4 @@ echo "== Check"
 for i in $(seq 30); do curl -fsS -o /dev/null "https://$DOMAIN/healthz" && break; sleep 2; done
 curl -fsS "https://$DOMAIN/v1/stats" && echo
 echo "Live at https://$DOMAIN"
+}
